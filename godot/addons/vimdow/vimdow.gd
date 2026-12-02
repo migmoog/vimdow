@@ -160,6 +160,9 @@ func _on_scene_changed(scene_root: Node) -> void:
 
 
 func _handles(object: Object) -> bool:
+	if editor and editor.conf.get_value("neovim", "template", true):
+		return false
+	
 	return [
 		&"Script",
 		&"TextFile",
