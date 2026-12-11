@@ -118,7 +118,15 @@ func _on_scene_changed(scene_root: Node) -> void:
 
 
 func _handles(object: Object) -> bool:
-	return [&"Script", &"TextFile", &"GDExtension", &"JSON"].any(
+	if editor and editor.conf.get_value("neovim", "template", true):
+		return false
+	
+	return [
+		&"Script",
+		&"TextFile",
+		&"GDExtension",
+		&"JSON",
+	].any(
 		func(c):
 			return ClassDB.is_parent_class(object.get_class(), c),
 	)

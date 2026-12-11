@@ -64,9 +64,6 @@ def build(c: Context, profile: BuildProfile = BuildProfile.DEBUG, platform: str 
               'config/features=PackedStringArray("4.6.2", "Forward Plus")',
               'config/icon="res://icon.svg"',
               'run/main_scene="res://addons/vimdow/vimdow_editor.tscn"',
-              '[display]',
-              'window/stretch/mode="canvas_items"',
-              'window/stretch/aspect="expand"',
               '[editor_plugins]',
               'enabled=PackedStringArray("res://addons/vimdow/plugin.cfg")',
               '[physics]',
@@ -84,13 +81,12 @@ def build(c: Context, profile: BuildProfile = BuildProfile.DEBUG, platform: str 
         libfiles = current_platform.build(c, profile, use_target_flag=False)
 
     DST = "godot/addons/vimdow/bin"
-    for src in libfiles:
-        for dst_dir in profile.get_list():
-            destination = os.path.join(DST, dst_dir)
-            destination = os.path.join(destination, os.path.basename(src))
-            print(f"Copying {src} to {destination}")
-            os.makedirs(os.path.dirname(destination), exist_ok=True)
-            copy(src, destination)
+    for dst_dir, src in libfiles.items():
+        destination = os.path.join(DST, dst_dir)
+        destination = os.path.join(destination, os.path.basename(src))
+        print(f"Copying {src} to {destination}")
+        os.makedirs(os.path.dirname(destination), exist_ok=True)
+        copy(src, destination)
 
 
 @task(
@@ -122,10 +118,17 @@ def editor(c, nobuild=False, profile: BuildProfile = BuildProfile.DEBUG, platfor
 
 
 @task(
-    pre = [call(build, profile=BuildProfile.BOTH, platform="lwm")],
-    aliases = ["ep"]
+    help = {
+        "thistarget" :  "Build the platform for only the native target",
+    },
+    aliases = ["ep"],
 )
-def export_plugin(c):
+def export_plugin(c, thistarget=False):
+    if not thistarget:
+        build(c, BuildProfile.BOTH, "lwm")
+    else:
+        build(c, BuildProfile.BOTH)
+
     print("Setting defaults for plugin")
     local_config = commentedconfigparser.CommentedConfigParser()
     LOCAL_CFG_PATH = "godot/addons/vimdow/local.cfg"
