@@ -28,7 +28,6 @@ pub struct NeovimClient {
 
 #[godot_api]
 impl NeovimClient {
-
     /// Emits on an RPC notification from neovim (msgtype 2)
     #[signal]
     fn neovim_event(method: String, params: VarArray);
@@ -41,7 +40,7 @@ impl NeovimClient {
     #[signal]
     fn neovim_request(msgid: i32, method: String, params: VarArray);
 
-    /// Emits if the embedded neovim process quits unexpectedly, with the appropriate error 
+    /// Emits if the embedded neovim process quits unexpectedly, with the appropriate error
     /// code.
     #[signal]
     fn neovim_quit(status: i32);
@@ -124,7 +123,7 @@ impl NeovimClient {
         np.var_respond(msgid, error, result);
     }
 
-    /// Returns true if the neovim process is still active. 
+    /// Returns true if the neovim process is still active.
     /// Otherwise it returns false if the process hasn't started
     /// or if it died.
     #[func]
@@ -201,7 +200,7 @@ impl INode for NeovimClient {
         };
 
         if let Ok(Some(e)) = np.try_wait() {
-           self.signals().neovim_quit().emit(e.code().unwrap_or(-1));
+            self.signals().neovim_quit().emit(e.code().unwrap_or(-1));
             return;
         }
 
@@ -243,7 +242,9 @@ impl INode for NeovimClient {
                         );
                     }
                 }
-                _ => godot_error!("Got a non-existent message type: {msgtype}"),
+                _ => {
+                    godot_error!("Got a non-existent message type: {msgtype}");
+                }
             }
         }
     }

@@ -150,7 +150,7 @@ impl NeovimProcess {
         // self.to.send(buf).expect("Couldn't send serialized variant");
         match self.to.send(buf) {
             Err(se) => {
-                godot_error!("{se}")
+                godot_error!("{se}");
             }
             _ => {}
         }
@@ -170,7 +170,7 @@ impl NeovimProcess {
         );
 
         if let Err(se) = self.to.send(buf) {
-            godot_error!("{se}")
+            godot_error!("{se}");
         }
     }
 
