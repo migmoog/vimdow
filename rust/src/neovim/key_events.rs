@@ -33,9 +33,10 @@ pub struct NvimInput {
 impl NvimInput {
     pub fn apply_modifiers(&self, s: &str) -> String {
         let mut out = String::from("<");
-        if s != "lt"{
+        if s != "lt" {
             for (n, _) in self.mods.iter_names() {
-                out.push(n.chars().nth(0).unwrap()); out.push('-');
+                out.push(n.chars().nth(0).unwrap());
+                out.push('-');
             }
         }
         out.push_str(s);
@@ -114,6 +115,12 @@ impl From<Gd<InputEventKey>> for NvimInput {
             Key::DELETE => NvimKeycode::Named("Del"),
             _ if (Key::F1.ord()..=Key::F12.ord()).contains(&kc.ord()) => {
                 NvimKeycode::Function(format!("F{}", kc.ord() - Key::F1.ord() + 1))
+            }
+            _ if (Key::KEY_0.ord()..=Key::KEY_9.ord()).contains(&kc.ord())
+                && let Some(c) =
+                    char::from_digit(kc.ord() as u32 - Key::KEY_0.ord() as u32, 10) =>
+            {
+                NvimKeycode::Printable(c)
             }
             _ => {
                 let uc = value.get_unicode();

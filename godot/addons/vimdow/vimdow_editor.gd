@@ -156,7 +156,6 @@ func start(extra_nvim_args := PackedStringArray()) -> void:
 
 
 func _acceptable_key(e: InputEvent) -> bool:
-	print_debug(str(e))
 	return attached and visible \
 			and (e is InputEventKey and e.is_pressed())
 
