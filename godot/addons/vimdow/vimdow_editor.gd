@@ -156,6 +156,7 @@ func start(extra_nvim_args := PackedStringArray()) -> void:
 
 
 func _acceptable_key(e: InputEvent) -> bool:
+	print_debug(str(e))
 	return attached and visible \
 			and (e is InputEventKey and e.is_pressed())
 
@@ -167,6 +168,9 @@ func _acceptable_mouse(e: InputEvent) -> bool:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if not attached:
+		return
+
 	if _acceptable_key(event):
 		get_viewport().set_input_as_handled()
 		if increase_fontsize_shortcut.matches_event(event):
@@ -287,6 +291,7 @@ func _get_editor_interface():
 
 
 func quit(code: int):
+	attached = false
 	if _is_standalone():
 		get_tree().quit()
 	else:
