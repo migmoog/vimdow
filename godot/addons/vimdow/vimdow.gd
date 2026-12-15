@@ -63,6 +63,8 @@ func _enter_tree() -> void:
 
 
 func _on_gui_focus_changed(control: Control):
+	if _is_editor_disabled():
+		return
 	# Script editor steals focus when making edits to an already existing script
 	# so the VimdowEditor needs to steal it back
 	var se := EditorInterface.get_script_editor()
@@ -116,9 +118,11 @@ func _on_scene_changed(scene_root: Node) -> void:
 		if editor_settings.get_setting("vimdow/auto_focus_on_scene_change"):
 			editor.grab_focus()
 
+func _is_editor_disabled() -> bool:
+	return not editor or editor.conf.get_value("neovim", "template", true)
 
 func _handles(object: Object) -> bool:
-	if editor and editor.conf.get_value("neovim", "template", true):
+	if _is_editor_disabled():
 		return false
 	
 	return [
