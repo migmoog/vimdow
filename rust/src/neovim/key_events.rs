@@ -116,12 +116,6 @@ impl From<Gd<InputEventKey>> for NvimInput {
             _ if (Key::F1.ord()..=Key::F12.ord()).contains(&kc.ord()) => {
                 NvimKeycode::Function(format!("F{}", kc.ord() - Key::F1.ord() + 1))
             }
-            _ if (Key::KEY_0.ord()..=Key::KEY_9.ord()).contains(&kc.ord())
-                && let Some(c) =
-                    char::from_digit(kc.ord() as u32 - Key::KEY_0.ord() as u32, 10) =>
-            {
-                NvimKeycode::Printable(c)
-            }
             _ => {
                 let uc = value.get_unicode();
                 if uc != 0
@@ -132,6 +126,10 @@ impl From<Gd<InputEventKey>> for NvimInput {
                     } else {
                         NvimKeycode::Printable(c)
                     }
+                } else if (Key::KEY_0.ord()..=Key::KEY_9.ord()).contains(&kc.ord())
+                    && let Some(c) = char::from_digit(kc.ord() as u32 - Key::KEY_0.ord() as u32, 10)
+                {
+                    NvimKeycode::Printable(c)
                 } else {
                     NvimKeycode::Keycode(kc)
                 }
