@@ -1,6 +1,9 @@
 use crate::neovim::process::NeovimProcess;
 use godot::{
-    classes::{InputEvent, InputEventMouse, InputEventMouseButton, InputEventMouseMotion},
+    classes::{
+        InputEvent, InputEventMouse, InputEventMouseButton, InputEventMouseMotion,
+        InputEventPanGesture, InputEventScreenDrag,
+    },
     global::{MouseButton, MouseButtonMask},
     prelude::*,
 };
@@ -33,17 +36,48 @@ pub struct NvimInputMouse {
 }
 
 impl NvimInputMouse {
-    pub fn from_input_event(
-        event: Gd<InputEvent>,
-        grid: i32,
-        cell_size: Vector2,
-    ) -> Option<Self> {
+    pub fn from_input_event(event: Gd<InputEvent>, grid: i32, cell_size: Vector2) -> Option<Self> {
         if let Ok(mb) = event.clone().try_cast::<InputEventMouseButton>() {
             let pos = mb.get_position() / cell_size;
             Self::button(mb, grid, pos)
         } else if let Ok(mm) = event.clone().try_cast::<InputEventMouseMotion>() {
             let pos = mm.get_position() / cell_size;
             Self::motion(mm, grid, pos)
+        } else if let Ok(pg) = event.clone().try_cast::<InputEventPanGesture>() {
+            let pos = pg.get_position() / cell_size;
+            let direction_vec = {
+                let delta = pg.get_delta();
+
+                if delta.abs().x > delta.abs().y {
+                    Vector2 {
+                        x: delta.x.sign(),
+                        y: 0.0,
+                    }
+                } else {
+                    Vector2 {
+                        x: 0.0,
+                        y: delta.y.sign(),
+                    }
+                }
+            };
+
+            let action = match direction_vec {
+                Vector2::LEFT => "left",
+                Vector2::RIGHT => "right",
+                Vector2::UP => "up",
+                Vector2::DOWN => "down",
+                _ => return None,
+            }
+            .to_string();
+
+            Some(Self {
+                button: "wheel".into(),
+                action,
+                modifier: String::new(),
+                grid,
+                row: pos.y as i32,
+                col: pos.x as i32,
+            })
         } else {
             None
         }
