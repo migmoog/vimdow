@@ -2,7 +2,7 @@ use crate::neovim::process::NeovimProcess;
 use godot::{
     classes::{
         InputEvent, InputEventMouse, InputEventMouseButton, InputEventMouseMotion,
-        InputEventPanGesture, InputEventScreenDrag,
+        InputEventPanGesture,
     },
     global::{MouseButton, MouseButtonMask},
     prelude::*,
